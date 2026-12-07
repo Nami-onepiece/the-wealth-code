@@ -25,7 +25,64 @@ button.primary{background:linear-gradient(110deg,#d2aa50,#f0d58f);color:#17130a;
 footer{color:#718096;font-size:10px;margin-top:30px;padding:12px 0;border-top:1px solid #1e2b3d}
 @media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
 @media(max-width:700px){.app{display:block}.sidebar{position:sticky;top:0;z-index:5;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:block}.brand{padding:0 4px}.brand .logo{width:34px;height:34px}.navlabel,.sidefoot{display:none}.nav{display:flex;overflow-x:auto;margin-top:9px;gap:4px}.nav button{white-space:nowrap;padding:8px 10px;font-size:12px}.nav .ico{width:auto}.topbar{margin-bottom:17px}.topbar h1{font-size:22px}.profile{display:none}main{padding:19px 14px}.hero{padding:19px}.hero h2{font-size:20px}.hero .heroicon{display:none}.grid{gap:9px}.card{padding:14px}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.barrow{grid-template-columns:100px 1fr 45px}}
-</style>
+.date-control {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.date-control input {
+  flex: 1;
+  min-width: 0;
+}
+
+.medical-calendar {
+  margin-top: 12px;
+  padding: 14px;
+  background: var(--panel, #101927);
+  border: 1px solid var(--line, #26364b);
+  border-radius: 12px;
+  max-width: 320px;
+  color: inherit;
+}
+
+.medical-calendar.hidden {
+  display: none;
+}
+
+.medical-calendar .cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.medical-calendar button {
+  cursor: pointer;
+}
+
+.medical-calendar .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  text-align: center;
+}
+
+.medical-calendar .cal-day {
+  padding: 8px 2px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.medical-calendar .cal-weekday {
+  font-weight: bold;
+  opacity: .7;
+}
+
+.medical-calendar .cal-day.selected {
+  background: var(--gold, #d9b45c);
+  color: #111;
+}</style>
 </head>
 <body>
 <div class="app">
