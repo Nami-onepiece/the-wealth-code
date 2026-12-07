@@ -345,7 +345,48 @@ function askCoach(){let q=$('coachInput').value.trim();if(!q)return;let chat=$('
 function quickAsk(q){$('coachInput').value=q;askCoach()}
 function refreshCoachContext(){let {income,expenses}=budgetValues();let debt=(state.debts||[]).reduce((s,d)=>s+d.balance,0),s=state.savings||{};$('coachContext').innerHTML=`<div class="listitem"><div><strong>Monthly cash flow</strong><small>${income?money(income-expenses)+' left after planned expenses':'Budget not set up'}</small></div></div><div class="listitem"><div><strong>Total entered debt</strong><small>${money(debt)}</small></div></div><div class="listitem"><div><strong>Emergency savings</strong><small>${s.target?money(s.current)+' of '+money(s.target):'No target entered'}</small></div></div>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function init(){renderBudget();renderDebts();loadCredit();refreshDashboard();refreshCoachContext();if(state.savings?.expenses){$('sExpenses').value=state.savings.expenses;$('sCurrent').value=state.savings.current;$('sMonths').value=state.savings.months;$('sContribution').value=state.savings.contribution;calcSavings()}if(state.budget&&Object.keys(state.budget).length)renderBudget()}
+
+  let medicalCalendarDate = new Date();
+
+function toggleMedicalCalendar(){
+  const cal = $('medCalendar');
+  cal.classList.toggle('hidden');
+  if(!cal.classList.contains('hidden')) renderMedicalCalendar();
+}
+
+function renderMedicalCalendar(){
+  const cal = $('medCalendar');
+  const year = medicalCalendarDate.getFullYear();
+  const month = medicalCalendarDate.getMonth();
+  const selected = $('medDue').value;
+  const first = new Date(year, month, 1).getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+  const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let html = `<div class="cal-head">
+    <button type="button" onclick="changeMedicalMonth(-1)">‹</button>
+    <strong>${medicalCalendarDate.toLocaleString('en-US',{month:'long',year:'numeric'})}</strong>
+    <button type="button" onclick="changeMedicalMonth(1)">›</button>
+  </div><div class="cal-grid">`;
+  names.forEach(n => html += `<div class="cal-day cal-weekday">${n}</div>`);
+  for(let i=0;i<first;i++) html += '<div></div>';
+  for(let d=1;d<=days;d++){
+    const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    html += `<button type="button" class="cal-day ${selected===iso?'selected':''}" onclick="selectMedicalDate('${iso}')">${d}</button>`;
+  }
+  cal.innerHTML = html + '</div>';
+}
+
+function changeMedicalMonth(step){
+  medicalCalendarDate.setMonth(medicalCalendarDate.getMonth()+step);
+  renderMedicalCalendar();
+}
+
+function selectMedicalDate(iso){
+  $('medDue').value = iso;
+  $('medDueDisplay').value = formatMedicalDateUS(iso);
+  $('medCalendar').classList.add('hidden');
+  makeMedical();
+}function init(){renderBudget();renderDebts();loadCredit();refreshDashboard();refreshCoachContext();if(state.savings?.expenses){$('sExpenses').value=state.savings.expenses;$('sCurrent').value=state.savings.current;$('sMonths').value=state.savings.months;$('sContribution').value=state.savings.contribution;calcSavings()}if(state.budget&&Object.keys(state.budget).length)renderBudget()}
 
 function setAuthMessage(message,isError=false){const el=$('authMessage');el.textContent=message;el.style.color=isError?'#ff9999':'#9aa8ba'}
 function renderAuth(user){const signed=!!user;$('authForms').classList.toggle('hidden',signed);$('signedInArea').classList.toggle('hidden',!signed);$('authState').textContent=signed?'SIGNED IN':'GUEST MODE';$('authStatus').textContent=signed?(user.email||'Signed in'):'Not signed in';$('signedInEmail').textContent=signed?`Signed in as ${user.email||'your account'}`:'';if(signed){if(currentUser?.id===user.id&&cloudReady){$('syncStatus').textContent='Cloud sync is on';}else if(activeCloudUserId===user.id){if($('syncStatus').textContent==='Connecting cloud sync…')$('syncStatus').textContent='Loading your cloud data…';}else{$('syncStatus').textContent='Connecting cloud sync…';setAuthMessage('Signed in. Loading your financial data…')}}}
