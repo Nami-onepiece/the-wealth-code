@@ -283,7 +283,10 @@ function renderAllState(){
   if(m.provider)$('medProvider').value=m.provider;
   if(m.amount)$('medAmount').value=m.amount;
   if(m.insurance)$('medInsurance').value=m.insurance;
-  if(m.due)$('medDue').value=m.due;
+if(m.due){
+  $('medDue').value=m.due;
+  $('medDueDisplay').value=formatMedicalDateUS(m.due);
+}
 }
 function calcSavingsDisplayOnly(){let s=state.savings||{},target=Number(s.target)||0,current=Number(s.current)||0,contribution=Number(s.contribution)||0,gap=Math.max(0,target-current),months=contribution?Math.ceil(gap/contribution):0;if(target){$('sResult').innerHTML=`<div class="metric-label">YOUR ${Number(s.months)||3}-MONTH TARGET</div><div class="metric gold">${money(target)}</div><div class="small">Current savings: ${money(current)} · Remaining: ${money(gap)}</div><div class="progress"><div style="width:${Math.min(100,current/target*100)}%"></div></div><div class="metric-label">ESTIMATED TIME TO GOAL</div><strong>${gap===0?'Goal reached':contribution?months+' months':'Add a monthly contribution'}</strong><p class="small">At ${money(contribution)} per month, assuming no withdrawals and no interest.</p>`}}
 async function loadCloudState(user){
