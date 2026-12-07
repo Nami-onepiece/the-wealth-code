@@ -144,7 +144,15 @@ footer{color:#718096;font-size:10px;margin-top:30px;padding:12px 0;border-top:1p
     <div class="field"><label>Provider / hospital</label><input id="medProvider" placeholder="Hospital or provider name"></div>
     <div class="field"><label>Bill amount ($)</label><input id="medAmount" type="number" min="0" placeholder="1850"></div>
     <div class="field"><label>Insurance status</label><select id="medInsurance"><option>Insurance processed</option><option>Not submitted to insurance</option><option>Uninsured / self-pay</option><option>Not sure</option></select></div>
-    <div class="field"><label>Bill due date</label><input <input id="medDue" type="date" lang="en-US">
+    <div class="field">
+  <label>Bill due date</label>
+  <div class="date-control">
+    <input id="medDueDisplay" type="text" placeholder="MM/DD/YYYY" readonly>
+    <input id="medDue" type="hidden">
+    <button type="button" class="secondary" onclick="toggleMedicalCalendar()">Calendar</button>
+  </div>
+  <div id="medCalendar" class="medical-calendar hidden"></div>
+</div>
     
   </div><div class="actions"><button class="primary" onclick="makeMedical()">Create my review checklist</button></div><div id="medResult" class="result"><div class="small">Add bill details to create a personalized checklist.</div></div></div>
   <div class="card"><h3>Questions to ask</h3><div class="list">
