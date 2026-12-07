@@ -44,7 +44,19 @@ footer{color:#718096;font-size:10px;margin-top:30px;padding:12px 0;border-top:1p
   <div class="sidefoot">PRIVATE BY DESIGN · DATA STAYS IN THIS BROWSER</div>
 </aside>
 <main>
-<header class="topbar"><div><div class="eyebrow">YOUR PERSONAL FINANCE COMMAND CENTER</div><h1 id="pageTitle">Financial Overview</h1></div><div class="profile">✦ &nbsp; MY WEALTH PLAN</div></header>
+<header class="topbar"><div><div class="eyebrow">YOUR PERSONAL FINANCE COMMAND CENTER</div><h1 id="pageTitle">Financial Overview</h1></div><div class="profile" id="authStatus">Not signed in</div></header>
+<section class="card" id="authPanel" style="margin-bottom:20px">
+  <div class="sectionhead" style="margin-top:0"><div><h2>Account access</h2><p>Create an account or sign in to The Wealth Code.</p></div><span class="pill" id="authState">GUEST MODE</span></div>
+  <div id="authForms">
+    <div class="formgrid">
+      <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters"></div>
+    </div>
+    <div class="actions"><button class="primary" id="signUpBtn" type="button">Create account</button><button class="secondary" id="signInBtn" type="button">Sign in</button><button class="secondary" id="googleBtn" type="button">Continue with Google</button></div>
+  </div>
+  <div id="signedInArea" class="hidden"><p class="muted" id="signedInEmail"></p><button class="secondary" id="signOutBtn" type="button">Sign out</button></div>
+  <p id="authMessage" class="small" role="status" aria-live="polite">Your financial entries remain stored in this browser for now. Account login does not yet sync them across devices.</p>
+</section>
 <section class="page active" id="dashboard">
   <div class="hero"><div><div class="eyebrow">THE WEALTH CODE · YOUR NEXT CHAPTER</div><h2>Build wealth with a plan.<br><span class="gold">Not guesswork.</span></h2><p>See where your money goes, make a debt payoff plan, build your safety net, and take your next step toward financial freedom.</p></div><div class="heroicon">◈</div></div>
   <div class="grid">
@@ -149,7 +161,11 @@ footer{color:#718096;font-size:10px;margin-top:30px;padding:12px 0;border-top:1p
 </section>
 <footer>THE WEALTH CODE · MVP 1.0 · Educational planning tools only. Your entries are stored locally in this browser. Do not use on a shared device. Clearing browser data may erase your information.</footer>
 </main></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://evjikpdkugmbvjoppxxc.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IUfgdVXHxMjJLgx5XoAnqA_wMT8RkMM";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
 const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(n)||0), num=id=>Math.max(0,Number($(id)?.value)||0);
 const stateKey='wealthcode_mvp_v1';
 let state={budget:{},debts:[],savings:{},credit:{},medical:{}};
@@ -180,6 +196,16 @@ function quickAsk(q){$('coachInput').value=q;askCoach()}
 function refreshCoachContext(){let {income,expenses}=budgetValues();let debt=(state.debts||[]).reduce((s,d)=>s+d.balance,0),s=state.savings||{};$('coachContext').innerHTML=`<div class="listitem"><div><strong>Monthly cash flow</strong><small>${income?money(income-expenses)+' left after planned expenses':'Budget not set up'}</small></div></div><div class="listitem"><div><strong>Total entered debt</strong><small>${money(debt)}</small></div></div><div class="listitem"><div><strong>Emergency savings</strong><small>${s.target?money(s.current)+' of '+money(s.target):'No target entered'}</small></div></div>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function init(){renderBudget();renderDebts();loadCredit();refreshDashboard();refreshCoachContext();if(state.savings?.expenses){$('sExpenses').value=state.savings.expenses;$('sCurrent').value=state.savings.current;$('sMonths').value=state.savings.months;$('sContribution').value=state.savings.contribution;calcSavings()}if(state.budget&&Object.keys(state.budget).length)renderBudget()}
+
+function setAuthMessage(message,isError=false){const el=$('authMessage');el.textContent=message;el.style.color=isError?'#ff9999':'#9aa8ba'}
+function renderAuth(user){const signed=!!user;$('authForms').classList.toggle('hidden',signed);$('signedInArea').classList.toggle('hidden',!signed);$('authState').textContent=signed?'SIGNED IN':'GUEST MODE';$('authStatus').textContent=signed?(user.email||'Signed in'):'Not signed in';$('signedInEmail').textContent=signed?`Signed in as ${user.email||'your account'}`:'';if(signed)setAuthMessage('You are signed in. Your financial entries are still stored only in this browser; cloud sync is not enabled yet.')}
+async function signUp(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<8){setAuthMessage('Enter a valid email and a password with at least 8 characters.',true);return}setAuthMessage('Creating your account…');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error){setAuthMessage(error.message,true);return}if(data.session){renderAuth(data.user);setAuthMessage('Account created and signed in.')}else{setAuthMessage('Account created. Check your email for the confirmation link, then return here to sign in.')}}
+async function signIn(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){setAuthMessage('Enter your email and password.',true);return}setAuthMessage('Signing in…');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){setAuthMessage(error.message,true);return}renderAuth(data.user);setAuthMessage('You are signed in successfully.')}
+async function signInGoogle(){setAuthMessage('Redirecting to Google…');const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)setAuthMessage(error.message,true)}
+async function signOut(){const {error}=await supabaseClient.auth.signOut();if(error){setAuthMessage(error.message,true);return}renderAuth(null);setAuthMessage('You have signed out.')}
+$('signUpBtn').addEventListener('click',signUp);$('signInBtn').addEventListener('click',signIn);$('googleBtn').addEventListener('click',signInGoogle);$('signOutBtn').addEventListener('click',signOut);
+supabaseClient.auth.onAuthStateChange((_event,session)=>renderAuth(session?.user||null));
+supabaseClient.auth.getSession().then(({data})=>renderAuth(data.session?.user||null)).catch(()=>setAuthMessage('Could not connect to authentication. Check your internet connection and Supabase settings.',true));
 init();
 </script>
 </body></html>
