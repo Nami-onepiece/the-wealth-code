@@ -165,7 +165,23 @@ footer{color:#718096;font-size:10px;margin-top:30px;padding:12px 0;border-top:1p
 <script>
 const SUPABASE_URL="https://evjikpdkugmbvjoppxxc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_IUfgdVXHxMjJLgx5XoAnqA_wMT8RkMM";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let supabaseClient=null;
+async function ensureSupabase(){
+  if(window.supabase?.createClient){
+    if(!supabaseClient) supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+    return supabaseClient;
+  }
+  await new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://unpkg.com/@supabase/supabase-js@2';
+    script.onload=resolve;
+    script.onerror=()=>reject(new Error('Could not load Supabase client library.'));
+    document.head.appendChild(script);
+  });
+  if(!window.supabase?.createClient) throw new Error('Supabase client library is unavailable.');
+  if(!supabaseClient) supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  return supabaseClient;
+}
 const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(Number(n)||0), num=id=>Math.max(0,Number($(id)?.value)||0);
 const stateKey='wealthcode_mvp_v1';
 let state={budget:{},debts:[],savings:{},credit:{},medical:{}};
@@ -199,13 +215,12 @@ function init(){renderBudget();renderDebts();loadCredit();refreshDashboard();ref
 
 function setAuthMessage(message,isError=false){const el=$('authMessage');el.textContent=message;el.style.color=isError?'#ff9999':'#9aa8ba'}
 function renderAuth(user){const signed=!!user;$('authForms').classList.toggle('hidden',signed);$('signedInArea').classList.toggle('hidden',!signed);$('authState').textContent=signed?'SIGNED IN':'GUEST MODE';$('authStatus').textContent=signed?(user.email||'Signed in'):'Not signed in';$('signedInEmail').textContent=signed?`Signed in as ${user.email||'your account'}`:'';if(signed)setAuthMessage('You are signed in. Your financial entries are still stored only in this browser; cloud sync is not enabled yet.')}
-async function signUp(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<8){setAuthMessage('Enter a valid email and a password with at least 8 characters.',true);return}setAuthMessage('Creating your account…');const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error){setAuthMessage(error.message,true);return}if(data.session){renderAuth(data.user);setAuthMessage('Account created and signed in.')}else{setAuthMessage('Account created. Check your email for the confirmation link, then return here to sign in.')}}
-async function signIn(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){setAuthMessage('Enter your email and password.',true);return}setAuthMessage('Signing in…');const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){setAuthMessage(error.message,true);return}renderAuth(data.user);setAuthMessage('You are signed in successfully.')}
-async function signInGoogle(){setAuthMessage('Redirecting to Google…');const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)setAuthMessage(error.message,true)}
-async function signOut(){const {error}=await supabaseClient.auth.signOut();if(error){setAuthMessage(error.message,true);return}renderAuth(null);setAuthMessage('You have signed out.')}
+async function signUp(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||password.length<8){setAuthMessage('Enter a valid email and a password with at least 8 characters.',true);return}try{setAuthMessage('Connecting securely…');const client=await ensureSupabase();setAuthMessage('Creating your account…');const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});if(error){setAuthMessage(error.message,true);return}if(data.session){renderAuth(data.user);setAuthMessage('Account created and signed in.')}else{setAuthMessage('Account created. Check your email for the confirmation link, then return here to sign in.')}}catch(e){setAuthMessage(e.message||'Could not connect to authentication. Please try again.',true)}}
+async function signIn(){const email=$('authEmail').value.trim(),password=$('authPassword').value;if(!email||!password){setAuthMessage('Enter your email and password.',true);return}try{const client=await ensureSupabase();setAuthMessage('Signing in…');const {data,error}=await client.auth.signInWithPassword({email,password});if(error){setAuthMessage(error.message,true);return}renderAuth(data.user);setAuthMessage('You are signed in successfully.')}catch(e){setAuthMessage(e.message||'Could not connect to authentication. Please try again.',true)}}
+async function signInGoogle(){try{const client=await ensureSupabase();setAuthMessage('Redirecting to Google…');const {error}=await client.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});if(error)setAuthMessage(error.message,true)}catch(e){setAuthMessage(e.message||'Could not connect to Google sign-in.',true)}}
+async function signOut(){try{const client=await ensureSupabase();const {error}=await client.auth.signOut();if(error){setAuthMessage(error.message,true);return}renderAuth(null);setAuthMessage('You have signed out.')}catch(e){setAuthMessage(e.message||'Could not sign out.',true)}}
 $('signUpBtn').addEventListener('click',signUp);$('signInBtn').addEventListener('click',signIn);$('googleBtn').addEventListener('click',signInGoogle);$('signOutBtn').addEventListener('click',signOut);
-supabaseClient.auth.onAuthStateChange((_event,session)=>renderAuth(session?.user||null));
-supabaseClient.auth.getSession().then(({data})=>renderAuth(data.session?.user||null)).catch(()=>setAuthMessage('Could not connect to authentication. Check your internet connection and Supabase settings.',true));
+ensureSupabase().then(client=>{client.auth.onAuthStateChange((_event,session)=>renderAuth(session?.user||null));return client.auth.getSession()}).then(({data})=>renderAuth(data.session?.user||null)).catch(()=>setAuthMessage('Login service is temporarily unavailable. The finance tools and navigation should still work; check your internet connection and try signing in again.',true));
 init();
 </script>
 </body></html>
