@@ -25,64 +25,7 @@ button.primary{background:linear-gradient(110deg,#d2aa50,#f0d58f);color:#17130a;
 footer{color:#718096;font-size:10px;margin-top:30px;padding:12px 0;border-top:1px solid #1e2b3d}
 @media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cols{grid-template-columns:1fr}}
 @media(max-width:700px){.app{display:block}.sidebar{position:sticky;top:0;z-index:5;padding:10px 12px;border-right:0;border-bottom:1px solid var(--line);display:block}.brand{padding:0 4px}.brand .logo{width:34px;height:34px}.navlabel,.sidefoot{display:none}.nav{display:flex;overflow-x:auto;margin-top:9px;gap:4px}.nav button{white-space:nowrap;padding:8px 10px;font-size:12px}.nav .ico{width:auto}.topbar{margin-bottom:17px}.topbar h1{font-size:22px}.profile{display:none}main{padding:19px 14px}.hero{padding:19px}.hero h2{font-size:20px}.hero .heroicon{display:none}.grid{gap:9px}.card{padding:14px}.metric{font-size:22px}.formgrid{grid-template-columns:1fr}.barrow{grid-template-columns:100px 1fr 45px}}
-.date-control {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.date-control input {
-  flex: 1;
-  min-width: 0;
-}
-
-.medical-calendar {
-  margin-top: 12px;
-  padding: 14px;
-  background: var(--panel, #101927);
-  border: 1px solid var(--line, #26364b);
-  border-radius: 12px;
-  max-width: 320px;
-  color: inherit;
-}
-
-.medical-calendar.hidden {
-  display: none;
-}
-
-.medical-calendar .cal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.medical-calendar button {
-  cursor: pointer;
-}
-
-.medical-calendar .cal-grid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 5px;
-  text-align: center;
-}
-
-.medical-calendar .cal-day {
-  padding: 8px 2px;
-  border-radius: 7px;
-  font-size: 13px;
-}
-
-.medical-calendar .cal-weekday {
-  font-weight: bold;
-  opacity: .7;
-}
-
-.medical-calendar .cal-day.selected {
-  background: var(--gold, #d9b45c);
-  color: #111;
-}</style>
+</style>
 </head>
 <body>
 <div class="app">
@@ -201,16 +144,7 @@ footer{color:#718096;font-size:10px;margin-top:30px;padding:12px 0;border-top:1p
     <div class="field"><label>Provider / hospital</label><input id="medProvider" placeholder="Hospital or provider name"></div>
     <div class="field"><label>Bill amount ($)</label><input id="medAmount" type="number" min="0" placeholder="1850"></div>
     <div class="field"><label>Insurance status</label><select id="medInsurance"><option>Insurance processed</option><option>Not submitted to insurance</option><option>Uninsured / self-pay</option><option>Not sure</option></select></div>
-    <div class="field">
-  <label>Bill due date</label>
-  <div class="date-control">
-    <input id="medDueDisplay" type="text" placeholder="MM/DD/YYYY" readonly>
-    <input id="medDue" type="hidden">
-    <button type="button" class="secondary" onclick="toggleMedicalCalendar()">Calendar</button>
-  </div>
-  <div id="medCalendar" class="medical-calendar hidden"></div>
-</div>
-    
+    <div class="field"><label>Bill due date</label><input id="medDue" type="date"></div>
   </div><div class="actions"><button class="primary" onclick="makeMedical()">Create my review checklist</button></div><div id="medResult" class="result"><div class="small">Add bill details to create a personalized checklist.</div></div></div>
   <div class="card"><h3>Questions to ask</h3><div class="list">
     <div class="listitem"><div><strong>Can you provide an itemized bill?</strong><small>Ask for each service, code, and charge.</small></div></div>
@@ -283,10 +217,7 @@ function renderAllState(){
   if(m.provider)$('medProvider').value=m.provider;
   if(m.amount)$('medAmount').value=m.amount;
   if(m.insurance)$('medInsurance').value=m.insurance;
-if(m.due){
-  $('medDue').value=m.due;
-  $('medDueDisplay').value=formatMedicalDateUS(m.due);
-}
+  if(m.due)$('medDue').value=m.due;
 }
 function calcSavingsDisplayOnly(){let s=state.savings||{},target=Number(s.target)||0,current=Number(s.current)||0,contribution=Number(s.contribution)||0,gap=Math.max(0,target-current),months=contribution?Math.ceil(gap/contribution):0;if(target){$('sResult').innerHTML=`<div class="metric-label">YOUR ${Number(s.months)||3}-MONTH TARGET</div><div class="metric gold">${money(target)}</div><div class="small">Current savings: ${money(current)} · Remaining: ${money(gap)}</div><div class="progress"><div style="width:${Math.min(100,current/target*100)}%"></div></div><div class="metric-label">ESTIMATED TIME TO GOAL</div><strong>${gap===0?'Goal reached':contribution?months+' months':'Add a monthly contribution'}</strong><p class="small">At ${money(contribution)} per month, assuming no withdrawals and no interest.</p>`}}
 async function loadCloudState(user){
@@ -348,48 +279,7 @@ function askCoach(){let q=$('coachInput').value.trim();if(!q)return;let chat=$('
 function quickAsk(q){$('coachInput').value=q;askCoach()}
 function refreshCoachContext(){let {income,expenses}=budgetValues();let debt=(state.debts||[]).reduce((s,d)=>s+d.balance,0),s=state.savings||{};$('coachContext').innerHTML=`<div class="listitem"><div><strong>Monthly cash flow</strong><small>${income?money(income-expenses)+' left after planned expenses':'Budget not set up'}</small></div></div><div class="listitem"><div><strong>Total entered debt</strong><small>${money(debt)}</small></div></div><div class="listitem"><div><strong>Emergency savings</strong><small>${s.target?money(s.current)+' of '+money(s.target):'No target entered'}</small></div></div>`}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-
-  let medicalCalendarDate = new Date();
-
-function toggleMedicalCalendar(){
-  const cal = $('medCalendar');
-  cal.classList.toggle('hidden');
-  if(!cal.classList.contains('hidden')) renderMedicalCalendar();
-}
-
-function renderMedicalCalendar(){
-  const cal = $('medCalendar');
-  const year = medicalCalendarDate.getFullYear();
-  const month = medicalCalendarDate.getMonth();
-  const selected = $('medDue').value;
-  const first = new Date(year, month, 1).getDay();
-  const days = new Date(year, month + 1, 0).getDate();
-  const names = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-  let html = `<div class="cal-head">
-    <button type="button" onclick="changeMedicalMonth(-1)">‹</button>
-    <strong>${medicalCalendarDate.toLocaleString('en-US',{month:'long',year:'numeric'})}</strong>
-    <button type="button" onclick="changeMedicalMonth(1)">›</button>
-  </div><div class="cal-grid">`;
-  names.forEach(n => html += `<div class="cal-day cal-weekday">${n}</div>`);
-  for(let i=0;i<first;i++) html += '<div></div>';
-  for(let d=1;d<=days;d++){
-    const iso = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-    html += `<button type="button" class="cal-day ${selected===iso?'selected':''}" onclick="selectMedicalDate('${iso}')">${d}</button>`;
-  }
-  cal.innerHTML = html + '</div>';
-}
-
-function changeMedicalMonth(step){
-  medicalCalendarDate.setMonth(medicalCalendarDate.getMonth()+step);
-  renderMedicalCalendar();
-}
-
-function selectMedicalDate(iso){
-  $('medDue').value = iso;
-  $('medDueDisplay').value = formatMedicalDateUS(iso);
-  $('medCalendar').classList.add('hidden');
-  makeMedical();
-}function init(){renderBudget();renderDebts();loadCredit();refreshDashboard();refreshCoachContext();if(state.savings?.expenses){$('sExpenses').value=state.savings.expenses;$('sCurrent').value=state.savings.current;$('sMonths').value=state.savings.months;$('sContribution').value=state.savings.contribution;calcSavings()}if(state.budget&&Object.keys(state.budget).length)renderBudget()}
+function init(){renderBudget();renderDebts();loadCredit();refreshDashboard();refreshCoachContext();if(state.savings?.expenses){$('sExpenses').value=state.savings.expenses;$('sCurrent').value=state.savings.current;$('sMonths').value=state.savings.months;$('sContribution').value=state.savings.contribution;calcSavings()}if(state.budget&&Object.keys(state.budget).length)renderBudget()}
 
 function setAuthMessage(message,isError=false){const el=$('authMessage');el.textContent=message;el.style.color=isError?'#ff9999':'#9aa8ba'}
 function renderAuth(user){const signed=!!user;$('authForms').classList.toggle('hidden',signed);$('signedInArea').classList.toggle('hidden',!signed);$('authState').textContent=signed?'SIGNED IN':'GUEST MODE';$('authStatus').textContent=signed?(user.email||'Signed in'):'Not signed in';$('signedInEmail').textContent=signed?`Signed in as ${user.email||'your account'}`:'';if(signed){if(currentUser?.id===user.id&&cloudReady){$('syncStatus').textContent='Cloud sync is on';}else if(activeCloudUserId===user.id){if($('syncStatus').textContent==='Connecting cloud sync…')$('syncStatus').textContent='Loading your cloud data…';}else{$('syncStatus').textContent='Connecting cloud sync…';setAuthMessage('Signed in. Loading your financial data…')}}}
@@ -411,3 +301,8 @@ ensureSupabase().then(async client=>{
 init();
 </script>
 </body></html>
+ 
+
+
+
+
