@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101c26">
+  <title>Wealth Code Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="Wealth Code Studio">
+        <span class="mark">W</span><span>Wealth Code<small>STUDIO</small></span>
+      </a>
+      <div class="nav-caption">พื้นที่วางแผน</div>
+      <nav aria-label="เมนูหลัก">
+        <button data-view="overview" class="nav active"><span>◈</span> ภาพรวม</button>
+        <button data-view="scenarios" class="nav"><span>⌁</span> จำลองสถานการณ์</button>
+        <button data-view="reports" class="nav"><span>▤</span> รายงาน Pro</button>
+        <button data-view="account" class="nav"><span>◎</span> บัญชีและสมาชิก</button>
+      </nav>
+      <div class="side-note"><span class="dot"></span> พื้นที่ส่วนตัว<br><small>วางแผนด้วยข้อมูลของคุณ</small></div>
+    </aside>
+    <main>
+      <header class="top">
+        <div><div class="eyebrow">WEALTH CODE / STUDIO</div><h1 id="heading">ภาพรวมการเงิน</h1></div>
+        <button class="outline" id="accountShortcut">บัญชีของฉัน</button>
+      </header>
+      <div id="notice" class="notice hidden" role="status" aria-live="polite"></div>
+      <section id="overview" class="view">
+        <div class="hero">
+          <div class="hero-copy"><div class="eyebrow gold">PERSONAL FINANCE</div>
+            <h2>เห็นภาพเงินวันนี้<br><em>วางแผนวันข้างหน้า</em></h2>
+            <p>ปรับตัวเลขของคุณ แล้วดูผลต่อกระแสเงินสด หนี้ และเป้าหมายในที่เดียว</p>
+          </div>
+          <div class="hero-art" aria-hidden="true"><div class="orb"></div><div class="ring r1"></div><div class="ring r2"></div></div>
+        </div>
+        <div class="metrics">
+          <article class="metric"><span>เงินเหลือต่อเดือน</span><strong id="cashLeft">—</strong><small>หลังรายจ่ายและออม</small></article>
+          <article class="metric"><span>เงินสำรอง</span><strong id="emergency">—</strong><small>เทียบรายจ่ายจำเป็น</small></article>
+          <article class="metric"><span>ปลดหนี้ใน</span><strong id="payoff">—</strong><small>ประมาณการจากค่างวด</small></article>
+          <article class="metric"><span>เงินออมปลายแผน</span><strong id="projection">—</strong><small id="projectionSub">ตามสมมติฐาน</small></article>
+        </div>
+        <div class="section-title"><div><div class="eyebrow">YOUR PLAN</div><h2>แผนการเงินของคุณ</h2></div>
+          <button class="outline" id="saveCloud">บันทึก Cloud</button></div>
+        <div class="workspace">
+          <form id="planForm" class="panel"><div id="fields"></div><div class="actions">
+            <button class="primary" type="submit">อัปเดตแผน</button>
+            <button class="outline" type="button" id="resetExample">ใช้ตัวอย่าง</button>
+          </div><p class="muted">บันทึกในเบราว์เซอร์อัตโนมัติเมื่ออัปเดตแผน หน่วยเงิน USD</p></form>
+          <article class="panel chart-panel"><div class="eyebrow">PROJECTION</div><h3>เส้นทางเงินออม</h3>
+            <div class="chart" id="chart" role="img" aria-label="กราฟประมาณการเงินออม"></div>
+            <div class="legend"><span><i></i> เงินออมคาดการณ์</span><span><i class="target"></i> เป้าหมาย</span></div>
+            <div class="insight" id="insight"></div>
+          </article>
+        </div>
+      </section>
+      <section id="scenarios" class="view hidden">
+        <div class="section-title"><div><div class="eyebrow">SCENARIO LAB</div><h2>ลองเปลี่ยนแผน</h2></div></div>
+        <div class="workspace">
+          <div class="panel"><h3>ปรับสมมติฐาน</h3><p class="muted">การจำลองใช้แผนปัจจุบันเป็นฐาน</p>
+            <label class="range-label">รายได้เปลี่ยนแปลง <output id="incomeOut">0%</output><input id="incomeRange" type="range" min="-50" max="50" value="0"></label>
+            <label class="range-label">รายจ่ายยืดหยุ่นเปลี่ยนแปลง <output id="expenseOut">0%</output><input id="expenseRange" type="range" min="-50" max="50" value="0"></label>
+            <label class="range-label">เงินออมเพิ่มต่อเดือน <output id="saveOut">$0</output><input id="saveRange" type="range" min="0" max="2000" step="50" value="0"></label>
+            <div class="actions"><button class="primary" id="applyScenario">ใช้แผนจำลอง</button><button class="outline" id="clearScenario">เริ่มใหม่</button></div>
+          </div>
+          <div class="panel"><h3>เปรียบเทียบผลลัพธ์</h3><div id="comparison"></div></div>
+        </div>
+      </section>
+      <section id="reports" class="view hidden">
+        <div class="panel feature"><div class="eyebrow gold">STUDIO PRO</div><h2>รายงานรายเดือน</h2>
+          <p>สร้างตารางประมาณการเงินออมและหนี้ พร้อมส่งออก CSV จากรายงานที่ตรวจสิทธิ์บนเซิร์ฟเวอร์</p>
+          <div class="actions"><button class="primary" id="generateReport">สร้างรายงาน</button>
+            <button class="outline" id="upgrade">ดูแพ็กเกจ Pro</button>
+            <button class="outline hidden" id="download">ดาวน์โหลด CSV</button></div>
+        </div>
+        <div class="panel hidden" id="reportPanel"><h3>ตัวอย่างรายงาน</h3><div class="table-wrap"><table><thead><tr><th>เดือน</th><th>เงินออม</th><th>หนี้คงเหลือ</th></tr></thead><tbody id="reportRows"></tbody></table></div></div>
+      </section>
+      <section id="account" class="view hidden">
+        <div class="workspace">
+          <div class="panel"><div class="eyebrow">ACCOUNT</div><h3>บัญชีของคุณ</h3>
+            <form id="authForm"><label>อีเมล<input id="email" type="email" required autocomplete="email"></label>
+              <label>รหัสผ่าน<input id="password" type="password" minlength="8" required autocomplete="current-password"></label>
+              <div class="actions"><button class="primary" type="submit">เข้าสู่ระบบ</button><button class="outline" type="button" id="signup">สมัครสมาชิก</button></div>
+            </form>
+            <div id="signedIn" class="hidden"><p id="userEmail"></p><p id="cloudState" class="muted"></p>
+              <div class="actions"><button class="outline" id="loadCloud">โหลด Cloud</button><button class="outline" id="importGuest">นำเข้าแผน Guest</button><button class="outline" id="importLegacy">นำเข้าแผนเดิม</button><button class="outline" id="signout">ออกจากระบบ</button></div>
+            </div>
+          </div>
+          <div class="panel"><div class="eyebrow gold">MEMBERSHIP</div><h3>Studio Pro</h3><p id="billingState" class="muted">เข้าสู่ระบบเพื่อดูสถานะสมาชิก</p>
+            <div class="actions"><button class="primary" id="checkout">ไปที่ Checkout</button><button class="outline" id="portal">จัดการสมาชิก</button></div>
+            <p class="muted">ราคาและรอบชำระเงินจะแสดงบนหน้า Stripe ก่อนยืนยัน</p>
+          </div>
+        </div>
+        <div id="conflict" class="panel hidden"><h3>พบแผนสองเวอร์ชัน</h3><p>สำเนาทั้งสองยังเก็บอยู่ในเครื่อง เลือกเวอร์ชันที่ต้องการใช้</p>
+          <div class="actions"><button class="outline" id="useCloud">ใช้ Cloud</button><button class="primary" id="useLocal">ใช้แผนในเครื่อง</button></div></div>
+        <div class="panel"><h3>สำเนาในเครื่อง</h3><p class="muted">กู้คืนแผนเวอร์ชันก่อนหน้าของบัญชีปัจจุบัน</p>
+          <div class="actions"><select id="backupSelect" aria-label="เลือกสำเนา"></select><button class="outline" id="restoreBackup">กู้คืนสำเนา</button></div></div>
+      </section>
+      <footer>เครื่องมือประมาณการเพื่อการศึกษา ผลลัพธ์ขึ้นอยู่กับสมมติฐานของคุณ</footer>
+    </main>
+  </div>
+  <script src="./vendor/supabase.js"></script>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>

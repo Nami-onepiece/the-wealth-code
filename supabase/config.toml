@@ -1,0 +1,10 @@
+project_id = "evjikpdkugmbvjoppxxc"
+
+# Each application endpoint verifies the user with Supabase Auth.
+# The Stripe endpoint verifies Stripe's signature over the raw body.
+[functions.studio-billing]
+verify_jwt = false
+[functions.studio-report]
+verify_jwt = false
+[functions.studio-stripe-webhook]
+verify_jwt = false

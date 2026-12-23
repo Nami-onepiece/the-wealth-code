@@ -1,0 +1,6 @@
+# Local credentials and tooling
+.env
+.env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
