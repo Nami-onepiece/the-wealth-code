@@ -17,4 +17,6 @@ jobs:
         with:
           deno-version: v2.9.10
       - run: node --test studio/tests/model.test.mjs
+      - run: node studio/build.cjs
       - run: deno check --frozen --lock=supabase/functions/deno.lock supabase/functions/studio-billing/index.ts supabase/functions/studio-stripe-webhook/index.ts supabase/functions/studio-report/index.ts
+      - run: deno test --frozen --lock=supabase/functions/deno.lock studio/tests/stripe-signature.test.ts

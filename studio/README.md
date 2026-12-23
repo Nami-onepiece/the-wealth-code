@@ -31,6 +31,12 @@ Use test mode first. Complete a test Checkout, verify the webhook succeeds, gene
 
 ## Hosting and security
 
+### Vercel deployment
+
+Import the GitHub repository and select the `wealth-code-studio` branch. Set the project Root Directory to `studio` and Framework Preset to Other. The included `vercel.json` builds a public-only `dist` directory and sets security headers. The same build can be run locally with `node studio/build.cjs`. Publish the contents of `studio/dist` to another static host if preferred.
+
+After obtaining the HTTPS URL, set `STUDIO_PUBLIC_URL` and the Supabase Auth redirect allowlist to that exact URL. Configure Stripe in test mode first. The Stripe signing secret is created for the webhook endpoint in Stripe. Do not commit or paste secret keys into chat.
+
 Choose a commercial-compatible static host and publish the contents of `studio/`. GitHub Pages terms restrict commercial SaaS hosting, so the paid app is maintained on a separate source branch and is not published to the existing Pages site. Stripe hosts payment entry. The report endpoint checks subscription status server-side. The browser never determines entitlement.
 
 The model is educational and uses a single aggregate debt with monthly interest, fixed payments and an effective annual savings return. It excludes fees, taxes and inflation. Cloud plans are private to the signed-in user. Local backups are stored unencrypted in the browser.
